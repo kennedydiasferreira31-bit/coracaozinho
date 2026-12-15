@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ouça o coração do bebê</title>
-<meta name="claude:search" content="Página em português para tentar ouvir o coração do bebê na barriga com o microfone do celular ou uma gravação. Filtra e amplifica os sons graves, desenha o traço do batimento como um monitor, estima os batimentos por minuto e grava o som para ouvir, baixar ou compartilhar. Tons de rosa profundo com um coração que pulsa. Parecido com um doppler fetal caseiro ou um app de estetoscópio.">
+<meta name="claude:search" content="Página em português para tentar ouvir o coração do bebê na barriga com o microfone do celular ou uma gravação. Filtra os sons graves, tira o chiado entre as batidas, amplifica, desenha o traço do batimento como um monitor, estima os batimentos por minuto e grava o som para ouvir, baixar ou compartilhar. Tons de rosa profundo com um coração que pulsa. Parecido com um doppler fetal caseiro ou um app de estetoscópio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -14,6 +14,7 @@
 --warm:light-dark(#ffe3dc,#3a1a24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -55,6 +56,12 @@ label.file input{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:16px;color:#f3cdd5;font-size:15px;align-items:center}
 .row label{display:flex;align-items:center;gap:10px}
 input[type=range]{width:160px;accent-color:var(--acc);height:44px}
+select{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 10px;background:#ffffff1c;color:#fff;max-width:100%}
+select option{color:#2a1119}
+#dv{font-size:14px;color:#e6aebb;margin-top:8px}
+.tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:22px;background:var(--hero);color:var(--on);border-radius:24px;padding:22px}
+.tip svg{width:clamp(90px,14vw,140px)}
+.tip p{margin:0;color:#ffd9e0}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 .note{font-size:14px;color:#e6aebb;margin-top:12px}
 #msg{display:none;background:#ffd16622;border-radius:12px;padding:10px 14px;margin-top:14px;color:#ffe7a8;font-size:15px}
@@ -129,13 +136,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <button class="ghost" id="stop" disabled>Parar</button>
    </div>
    <div class="row">
-    <label for="vol">Volume <input type="range" id="vol" min="1" max="40" value="12"></label>
+    <label for="vol">Volume <input type="range" id="vol" min="1" max="80" value="24"></label>
+    <label for="nr">Tirar chiado <input type="range" id="nr" min="0" max="100" value="60"></label>
+    <label for="flt">Filtro <select id="flt">
+      <option value="25,150">Bebê (graves)</option>
+      <option value="20,100">Bem grave</option>
+      <option value="25,300">Mais aberto</option>
+    </select></label>
     <label><input type="checkbox" id="out" checked> Som no fone</label>
+   </div>
+   <div class="row" id="devrow" hidden>
+    <label for="dev">Microfone <select id="dev"></select></label>
    </div>
    <div class="rec">
     <button id="rec" disabled>Gravar</button><span id="rt"></span>
    </div>
    <div id="list" aria-live="polite"></div>
+   <div id="dv"></div>
    <div id="msg" role="status"></div>
    <p class="note">A demonstração toca um batimento simulado a 142 bpm, só para mostrar como a tela reage. A gravação guarda o som filtrado, do jeito que você ouve no fone. Ela fica só nesta tela: baixe ou compartilhe antes de fechar.</p>
   </div>
@@ -147,7 +164,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <h2>Como usar</h2>
   <ol class="steps">
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M17 30a11 11 0 0 1 22 0v6a3 3 0 0 1-3 3h-2V29h5M17 30v6a3 3 0 0 0 3 3h2V29h-5" fill="none" stroke="#7a1f3d" stroke-width="3" stroke-linejoin="round"/></svg>
-    <h3>Coloque o fone</h3><p>Fone com fio é melhor. Sem fone, o alto-falante gera microfonia e o som volta para o microfone.</p></li>
+    <h3>Coloque o fone</h3><p>Sem fone, o som do alto-falante volta para o microfone. Fone Bluetooth ou com microfone pode fazer o celular ouvir pelo fone: confira se o microfone em uso é o do celular.</p></li>
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M14 40c4-16 24-16 28 0" fill="#f6b8a6"/><rect x="23" y="16" width="11" height="19" rx="2.5" fill="#7a1f3d"/><rect x="25" y="19" width="7" height="12" rx="1" fill="#ffb3c0"/></svg>
     <h3>Microfone na barriga</h3><p>O microfone fica na parte de baixo do celular. Encoste essa parte na pele, abaixo do umbigo, sem capinha grossa.</p></li>
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M28 12a12 12 0 1 0 12 12" fill="none" stroke="#7a1f3d" stroke-width="3.5" stroke-linecap="round"/><path d="M40 24l-4-6M40 24l5-4" stroke="#7a1f3d" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="24" r="3" fill="#ff5a6e"/></svg>
@@ -155,6 +172,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M10 30h9l4-10 6 18 4-12 3 4h10" fill="none" stroke="#7a1f3d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h3>Compare o ritmo</h3><p>Um ritmo rápido, perto de 140, pode ser o bebê. Um ritmo mais lento costuma ser o seu próprio pulso.</p></li>
   </ol>
+  <div class="tip">
+   <svg viewBox="0 0 140 120" aria-hidden="true">
+    <path d="M8 112c20-30 104-30 124 0z" fill="#f6b8a6"/>
+    <path d="M42 96 52 40h36l10 56z" fill="#ffe0e6"/><path d="M70 40h18l10 56H70z" fill="#f3c3cd"/>
+    <ellipse cx="70" cy="96" rx="28" ry="5" fill="#e9a9b6"/>
+    <rect x="58" y="4" width="24" height="40" rx="5" fill="#2a0b17"/><rect x="61" y="8" width="18" height="28" rx="2" fill="#ff8a98"/>
+    <circle cx="70" cy="41" r="1.8" fill="#ffd0d7"/>
+   </svg>
+   <div><h3>Truque do copo</h3><p>Pegue um copo de plástico ou de papel e corte o fundo. Encoste a boca do copo na barriga e tampe o outro lado com a parte de baixo do celular, onde fica o microfone. O copo junta o som e corta o barulho de fora. Um rolo de papel-toalha também serve.</p></div>
+  </div>
  </div>
 </section>
 
@@ -193,6 +220,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 const $=id=>document.getElementById(id);
 const cv=$('cv'),st=$('st'),nEl=$('n'),hrt=$('hrt'),mk=$('mk'),msg=$('msg');
 let recDest=null,mr=null,chunks=[],recT0=0,recTimer=0,clips=[],last='—';
+let lp1=null,lp2=null,hp=null,nr=.6,devId='';
 let ac=null,src=null,stream=null,gain=null,outG=null,sp=null,raf=0,tick=0,env=[],ests=[],buf=null,acc=0,cnt=0;
 const FS=50,WIN=8;
 
@@ -201,16 +229,39 @@ function note(t){msg.textContent=t;msg.style.display=t?'block':'none'}
 
 function chain(){
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=25;
-  const lp1=ac.createBiquadFilter();lp1.type='lowpass';lp1.frequency.value=180;
-  const lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=180;
+  const [fl,fh]=$('flt').value.split(',').map(Number);
+  hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=fl;hp.Q.value=.7;
+  const hp2=ac.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=fl;hp2.Q.value=.7;
+  const bass=ac.createBiquadFilter();bass.type='peaking';bass.frequency.value=60;bass.Q.value=1;bass.gain.value=8;
+  lp1=ac.createBiquadFilter();lp1.type='lowpass';lp1.frequency.value=fh;lp1.Q.value=.7;
+  lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=fh;lp2.Q.value=.7;
+  const lp3=ac.createBiquadFilter();lp3.type='lowpass';lp3.frequency.value=fh;lp3.Q.value=.7;
   gain=ac.createGain();gain.gain.value=+$('vol').value;
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=12;
-  sp=ac.createScriptProcessor(1024,1,1);const mute=ac.createGain();mute.gain.value=0;
-  const step=Math.round(ac.sampleRate/FS);acc=0;cnt=0;
-  sp.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);for(let i=0;i<d.length;i++){acc+=d[i]*d[i];if(++cnt>=step){env.push(Math.sqrt(acc/cnt));acc=0;cnt=0}}if(env.length>WIN*FS)env.splice(0,env.length-WIN*FS)};
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-24;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.003;comp.release.value=.15;
+  sp=ac.createScriptProcessor(1024,1,1);
+  const sr=ac.sampleRate,step=Math.round(sr/FS);acc=0;cnt=0;
+  // portão de ruído: abaixa o chiado entre as batidas
+  const att=1-Math.exp(-1/(sr*.002)),rel=1-Math.exp(-1/(sr*.08)),flUp=1-Math.exp(-1/(sr*3)),gUp=1-Math.exp(-1/(sr*.003)),gDn=1-Math.exp(-1/(sr*.06));
+  let e=0,nf=-1,g=1;
+  sp.onaudioprocess=ev=>{
+    const d=ev.inputBuffer.getChannelData(0),o=ev.outputBuffer.getChannelData(0);
+    for(let i=0;i<d.length;i++){
+      const x=d[i],ax=Math.abs(x);
+      e+=(ax-e)*(ax>e?att:rel);
+      if(nf<0)nf=e;else if(e<nf)nf+=(e-nf)*.01;else nf+=(e-nf)*flUp;
+      let tg=1;
+      if(nr>0){const th=nf*(1.4+5*nr);if(e<th)tg=Math.pow(e/th,1+5*nr)}
+      g+=(tg-g)*(tg>g?gUp:gDn);
+      const y=x*g;o[i]=y;
+      acc+=y*y;if(++cnt>=step){env.push(Math.sqrt(acc/cnt));acc=0;cnt=0}
+    }
+    if(env.length>WIN*FS)env.splice(0,env.length-WIN*FS);
+  };
   outG=ac.createGain();outG.gain.value=$('out').checked?1:0;
-  hp.connect(lp1);lp1.connect(lp2);lp2.connect(gain);gain.connect(comp);recDest=ac.createMediaStreamDestination();comp.connect(recDest);comp.connect(sp);sp.connect(mute);mute.connect(ac.destination);comp.connect(outG);outG.connect(ac.destination);
+  recDest=ac.createMediaStreamDestination();
+  hp.connect(hp2);hp2.connect(bass);bass.connect(lp1);lp1.connect(lp2);lp2.connect(lp3);lp3.connect(gain);gain.connect(sp);sp.connect(comp);
+  comp.connect(recDest);comp.connect(outG);outG.connect(ac.destination);
+  chain.lp3=lp3;chain.hp2=hp2;
   return hp;
 }
 
@@ -230,18 +281,45 @@ function start(node,label){
   loop();tick=setInterval(()=>{if(env.length>FS*4)estimate()},500);
 }
 
+const HEADSET=/bluetooth|airpods|headset|hands-?free|buds|earpods|headphone|beats/i;
 async function live(){
   note('');stop();
   if(!navigator.mediaDevices?.getUserMedia){note('Este navegador não deu acesso ao microfone. Use "Abrir gravação" com um áudio gravado no celular.');return}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(e){
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  const a={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1};
+  if(devId)a.deviceId={exact:devId};
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:a})}
+  catch(e){
+    if(devId){devId='';return live()}
     note('O microfone foi bloqueado aqui. Libere o microfone nas permissões do navegador, ou grave um áudio com o gravador do celular e use "Abrir gravação".');return;
   }
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
   src=ac.createMediaStreamSource(stream);
   start(src,'Ouvindo… encoste o microfone na barriga');
+  devices();
 }
+
+async function devices(){
+  let list=[];
+  try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId)}catch(e){}
+  const tr=stream?.getAudioTracks()[0],cur=tr?.getSettings?.().deviceId||'',lab=tr?.label||'';
+  $('dv').textContent=lab?'Microfone em uso: '+lab:'';
+  if(list.length>1){
+    $('devrow').hidden=false;
+    $('dev').innerHTML=list.map((d,i)=>'<option value="'+i+'">'+esc(d.label||('Microfone '+(i+1)))+'</option>').join('');
+    const k=list.findIndex(d=>d.deviceId===cur);if(k>=0)$('dev').value=k;
+    $('dev').onchange=()=>{devId=list[+$('dev').value].deviceId;live()};
+    if(HEADSET.test(lab)){
+      const b=list.find(d=>!HEADSET.test(d.label)&&d.deviceId!=='default'&&d.deviceId!=='communications');
+      if(b&&!devId){devId=b.deviceId;note('O celular estava ouvindo pelo microfone do fone. Troquei para: '+(b.label||'microfone do celular')+'.');live();return}
+      note('Atenção: o som está vindo do microfone do fone, não do celular. Escolha o microfone do celular na lista acima.');
+    }
+  }else if(HEADSET.test(lab)){
+    note('Atenção: o som está vindo do microfone do fone, não do celular. Tire o fone Bluetooth ou use um fone sem microfone.');
+  }
+}
+
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
 async function playBuf(b,label){
   note('');stop();
@@ -374,6 +452,9 @@ $('demo').addEventListener('click',demo);
 $('stop').addEventListener('click',stop);
 $('file').addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value=''});
 $('vol').addEventListener('input',e=>{if(gain)gain.gain.value=+e.target.value});
+$('nr').addEventListener('input',e=>{nr=+e.target.value/100});
+$('flt').addEventListener('change',e=>{const [fl,fh]=e.target.value.split(',').map(Number);
+  if(hp){const t=ac.currentTime;[hp,chain.hp2].forEach(f=>f.frequency.setValueAtTime(fl,t));[lp1,lp2,chain.lp3].forEach(f=>f.frequency.setValueAtTime(fh,t))}});
 $('out').addEventListener('change',e=>{if(outG)outG.gain.value=e.target.checked?1:0});
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
 }
