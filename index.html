@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ouça o coração do bebê</title>
-<meta name="claude:search" content="Página em português para tentar ouvir o coração do bebê na barriga com o microfone do celular ou uma gravação. Filtra os sons graves, tira o chiado entre as batidas, amplifica, desenha o traço do batimento como um monitor, estima os batimentos por minuto e grava 30 segundos sem fone para ouvir depois já filtrado, baixar ou compartilhar. Tons de rosa profundo com um coração que pulsa. Parecido com um doppler fetal caseiro ou um app de estetoscópio.">
+<meta name="claude:search" content="Página em português, com dicas para iPhone, para tentar ouvir o coração do bebê na barriga com o microfone do celular ou uma gravação. Filtra os sons graves, tira o chiado entre as batidas, amplifica, desenha o traço do batimento como um monitor, estima os batimentos por minuto e grava 30 segundos sem fone para ouvir depois já filtrado, baixar ou compartilhar. Tons de rosa profundo com um coração que pulsa. Parecido com um doppler fetal caseiro ou um app de estetoscópio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -60,6 +60,9 @@ select{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;border-radius:1
 select option{color:#2a1119}
 #dv{font-size:14px;color:#e6aebb;margin-top:8px}
 .tip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:22px;background:var(--hero);color:var(--on);border-radius:24px;padding:22px}
+.ios{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.ios ul,.ios ol{margin:8px 0 0;padding-left:22px;color:var(--soft)}.ios li{margin-bottom:8px}.ios li b{color:var(--ink)}
+.ios p{color:var(--soft);margin:6px 0 0}
 .tip svg{width:clamp(90px,14vw,140px)}
 .tip p{margin:0;color:#ffd9e0}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
@@ -195,6 +198,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
    </svg>
    <div><h3>Truque do copo</h3><p>Pegue um copo de plástico ou de papel e corte o fundo. Encoste a boca do copo na barriga e tampe o outro lado com a parte de baixo do celular, onde fica o microfone. O copo junta o som e corta o barulho de fora. Um rolo de papel-toalha também serve.</p></div>
   </div>
+  <div class="ios">
+   <h3>No iPhone</h3>
+   <ul>
+    <li><b>Desligue o Bluetooth</b> enquanto grava. Com AirPods ou outro fone sem fio ligado, o iPhone ouve pelo microfone do fone.</li>
+    <li><b>Microfone certo:</b> o principal fica na borda de baixo, nos furinhos ao lado do conector de carga. É essa borda que vai no copo ou na pele.</li>
+    <li><b>Tire a capinha</b>, principalmente se for grossa ou cobrir os furinhos.</li>
+    <li><b>Sem som no fone?</b> Aumente o volume pelos botões laterais com a gravação tocando.</li>
+   </ul>
+   <h3 style="margin-top:18px">Outro jeito: app Gravador</h3>
+   <p>O Gravador do iPhone às vezes capta os graves melhor que o navegador.</p>
+   <ol>
+    <li>Em Ajustes, abra Gravador (em iPhones mais novos: Ajustes, Apps, Gravador) e escolha Qualidade de áudio: Sem compressão.</li>
+    <li>Grave cerca de 1 minuto com o celular parado na barriga. Não use a opção Melhorar gravação, que pode apagar o batimento.</li>
+    <li>Na gravação, toque em Compartilhar e depois em Salvar em Arquivos.</li>
+    <li>Volte aqui, toque em Abrir gravação e escolha o arquivo.</li>
+   </ol>
+  </div>
  </div>
 </section>
 
@@ -240,6 +260,22 @@ let recDest=null,mr=null,chunks=[],recT0=0,recTimer=0,recAuto=0,after=false,clip
 function say(t){st.textContent=t}
 function note(t){msg.textContent=t;msg.style.display=t?'block':'none'}
 function AC(){return ac=ac||new (window.AudioContext||window.webkitAudioContext)()}
+// iPhone: tocar mesmo com a chave de silencioso e pelo alto-falante/fone, não pelo fone de ligação
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+let sil=null;
+function unmute(){
+  try{
+    if(!sil){
+      const n=8000,v=new DataView(new ArrayBuffer(44+n)),w=(p,t)=>{for(let i=0;i<t.length;i++)v.setUint8(p+i,t.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);
+      for(let i=0;i<n;i++)v.setUint8(44+i,128);
+      sil=new Audio(URL.createObjectURL(new Blob([v],{type:'audio/wav'})));sil.loop=true;sil.setAttribute('playsinline','');
+    }
+    sil.play().catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener('click',e=>{if(e.target.closest('button,label.file'))unmute()},true);
 function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
 // filtros: passa só os graves e reforça a faixa do batimento
@@ -304,7 +340,7 @@ const HEADSET=/bluetooth|airpods|headset|hands-?free|buds|earpods|headphone|beat
 async function live(q){
   note('');stop();quiet=!!q;
   if(!navigator.mediaDevices?.getUserMedia){note('Este navegador não deu acesso ao microfone. Use "Abrir gravação" com um áudio gravado no celular.');return}
-  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  session('play-and-record');
   const a={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1};
   if(devId)a.deviceId={exact:devId};
   try{stream=await navigator.mediaDevices.getUserMedia({audio:a})}
@@ -340,7 +376,7 @@ async function devices(q){
 }
 
 async function playBuf(b,label){
-  note('');stop();
+  note('');stop();session('playback');
   AC();await ac.resume();
   src=ac.createBufferSource();src.buffer=b;src.loop=true;
   start(src,label);src.start();
