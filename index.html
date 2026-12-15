@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ouça o coração do bebê</title>
-<meta name="claude:search" content="Página em português para tentar ouvir o coração do bebê na barriga com o microfone do celular ou uma gravação. Filtra os sons graves, tira o chiado entre as batidas, amplifica, desenha o traço do batimento como um monitor, estima os batimentos por minuto e grava o som para ouvir, baixar ou compartilhar. Tons de rosa profundo com um coração que pulsa. Parecido com um doppler fetal caseiro ou um app de estetoscópio.">
+<meta name="claude:search" content="Página em português para tentar ouvir o coração do bebê na barriga com o microfone do celular ou uma gravação. Filtra os sons graves, tira o chiado entre as batidas, amplifica, desenha o traço do batimento como um monitor, estima os batimentos por minuto e grava 30 segundos sem fone para ouvir depois já filtrado, baixar ou compartilhar. Tons de rosa profundo com um coração que pulsa. Parecido com um doppler fetal caseiro ou um app de estetoscópio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -82,6 +82,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 footer{background:var(--hero2);color:#f3cdd5;font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
 .rec{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.best{background:#ffffff12;border-radius:18px;padding:16px;margin-top:18px}
+.best button{width:100%;font-size:18px;min-height:56px}
+.best p{margin:10px 0 0;color:#ffd9e0;font-size:15px}
+.meter{display:flex;align-items:center;gap:12px;margin-top:14px;color:#f3cdd5;font-size:14px}
+.mb{flex:1;height:10px;border-radius:99px;background:#ffffff1a;overflow:hidden}
+.mb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a98,#ffd166)}
 #rec.live{background:#e2344f;box-shadow:0 0 0 4px #ff5a6e55}
 #rt{color:#ffb3c0;font-weight:800;font-variant-numeric:tabular-nums}
 #list{display:grid;gap:10px;margin-top:14px}
@@ -105,7 +111,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
  <div class="wrap hero">
   <div>
    <h1>Ouça o coração do bebê</h1>
-   <p class="lead">Encoste o celular na barriga, coloque o fone e escute. A página filtra os sons graves, amplifica e conta as batidas por minuto.</p>
+   <p class="lead">Encoste o celular na barriga, grave 30 segundos e ouça no fone. A página filtra os sons graves, amplifica e conta as batidas por minuto.</p>
    <div class="chips"><span>Funciona no navegador</span><span>Nada sai do aparelho</span><span>Melhor no 3º trimestre</span></div>
   </div>
 
@@ -129,12 +135,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <div class="lab"><span>Pulso de adulto: cerca de 60–100</span><span>Bebê: cerca de 110–160</span></div>
    </div>
 
+   <div class="best">
+    <button id="r30">Gravar 30 s sem fone</button>
+    <p>O jeito mais garantido: <b>tire o fone</b>, toque aqui e deixe o celular parado na barriga. Depois, coloque o fone e ouça a gravação já filtrada.</p>
+   </div>
    <div class="ctl">
-    <button id="mic">Ouvir ao vivo</button>
+    <button class="ghost" id="mic">Ouvir ao vivo com fone</button>
     <label class="file">Abrir gravação<input type="file" id="file" accept="audio/*,video/*"></label>
     <button class="ghost" id="demo">Demonstração</button>
     <button class="ghost" id="stop" disabled>Parar</button>
    </div>
+   <div class="meter" id="mtr" hidden>
+    <span>Nível do microfone</span><div class="mb"><i id="mi"></i></div>
+   </div>
+   <div id="dv"></div>
    <div class="row">
     <label for="vol">Volume <input type="range" id="vol" min="1" max="80" value="24"></label>
     <label for="nr">Tirar chiado <input type="range" id="nr" min="0" max="100" value="60"></label>
@@ -149,12 +163,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <label for="dev">Microfone <select id="dev"></select></label>
    </div>
    <div class="rec">
-    <button id="rec" disabled>Gravar</button><span id="rt"></span>
+    <button class="ghost" id="rec" disabled>Gravar</button><span id="rt"></span>
    </div>
-   <div id="list" aria-live="polite"></div>
-   <div id="dv"></div>
    <div id="msg" role="status"></div>
-   <p class="note">A demonstração toca um batimento simulado a 142 bpm, só para mostrar como a tela reage. A gravação guarda o som filtrado, do jeito que você ouve no fone. Ela fica só nesta tela: baixe ou compartilhe antes de fechar.</p>
+   <div id="list" aria-live="polite"></div>
+   <p class="note">Os controles de volume, chiado e filtro também mudam o som da gravação enquanto ela toca. As gravações ficam só nesta tela: baixe ou compartilhe antes de fechar. A demonstração usa um batimento simulado a 142 bpm.</p>
   </div>
  </div>
 </header>
@@ -164,7 +177,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <h2>Como usar</h2>
   <ol class="steps">
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M17 30a11 11 0 0 1 22 0v6a3 3 0 0 1-3 3h-2V29h5M17 30v6a3 3 0 0 0 3 3h2V29h-5" fill="none" stroke="#7a1f3d" stroke-width="3" stroke-linejoin="round"/></svg>
-    <h3>Coloque o fone</h3><p>Sem fone, o som do alto-falante volta para o microfone. Fone Bluetooth ou com microfone pode fazer o celular ouvir pelo fone: confira se o microfone em uso é o do celular.</p></li>
+    <h3>Grave sem fone</h3><p>Com fone conectado, muitos celulares passam a ouvir pelo microfone do fone. Por isso, grave com o fone desligado e coloque o fone só para ouvir a gravação.</p></li>
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M14 40c4-16 24-16 28 0" fill="#f6b8a6"/><rect x="23" y="16" width="11" height="19" rx="2.5" fill="#7a1f3d"/><rect x="25" y="19" width="7" height="12" rx="1" fill="#ffb3c0"/></svg>
     <h3>Microfone na barriga</h3><p>O microfone fica na parte de baixo do celular. Encoste essa parte na pele, abaixo do umbigo, sem capinha grossa.</p></li>
    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="27" fill="#ffe0e6"/><path d="M28 12a12 12 0 1 0 12 12" fill="none" stroke="#7a1f3d" stroke-width="3.5" stroke-linecap="round"/><path d="M40 24l-4-6M40 24l5-4" stroke="#7a1f3d" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="24" r="3" fill="#ff5a6e"/></svg>
@@ -219,50 +232,55 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),st=$('st'),nEl=$('n'),hrt=$('hrt'),mk=$('mk'),msg=$('msg');
-let recDest=null,mr=null,chunks=[],recT0=0,recTimer=0,clips=[],last='—';
-let lp1=null,lp2=null,hp=null,nr=.6,devId='';
-let ac=null,src=null,stream=null,gain=null,outG=null,sp=null,raf=0,tick=0,env=[],ests=[],buf=null,acc=0,cnt=0;
 const FS=50,WIN=8;
+let ac=null,src=null,stream=null,gain=null,outG=null,sp=null,inA=null,raf=0,tick=0,env=[],ests=[],buf=null,acc=0,cnt=0;
+let F={},nr=.6,devId='',quiet=false;
+let recDest=null,mr=null,chunks=[],recT0=0,recTimer=0,recAuto=0,after=false,clips=[],last='—';
 
 function say(t){st.textContent=t}
 function note(t){msg.textContent=t;msg.style.display=t?'block':'none'}
+function AC(){return ac=ac||new (window.AudioContext||window.webkitAudioContext)()}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
-function chain(){
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-  const [fl,fh]=$('flt').value.split(',').map(Number);
-  hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=fl;hp.Q.value=.7;
-  const hp2=ac.createBiquadFilter();hp2.type='highpass';hp2.frequency.value=fl;hp2.Q.value=.7;
-  const bass=ac.createBiquadFilter();bass.type='peaking';bass.frequency.value=60;bass.Q.value=1;bass.gain.value=8;
-  lp1=ac.createBiquadFilter();lp1.type='lowpass';lp1.frequency.value=fh;lp1.Q.value=.7;
-  lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=fh;lp2.Q.value=.7;
-  const lp3=ac.createBiquadFilter();lp3.type='lowpass';lp3.frequency.value=fh;lp3.Q.value=.7;
-  gain=ac.createGain();gain.gain.value=+$('vol').value;
-  const comp=ac.createDynamicsCompressor();comp.threshold.value=-24;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.003;comp.release.value=.15;
-  sp=ac.createScriptProcessor(1024,1,1);
-  const sr=ac.sampleRate,step=Math.round(sr/FS);acc=0;cnt=0;
-  // portão de ruído: abaixa o chiado entre as batidas
-  const att=1-Math.exp(-1/(sr*.002)),rel=1-Math.exp(-1/(sr*.08)),flUp=1-Math.exp(-1/(sr*3)),gUp=1-Math.exp(-1/(sr*.003)),gDn=1-Math.exp(-1/(sr*.06));
+// filtros: passa só os graves e reforça a faixa do batimento
+function filters(c){
+  const [fl,fh]=$('flt').value.split(',').map(Number),mk=(t,f)=>{const b=c.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=.7;return b};
+  const hp=mk('highpass',fl),hp2=mk('highpass',fl),bass=mk('peaking',60),lp1=mk('lowpass',fh),lp2=mk('lowpass',fh),lp3=mk('lowpass',fh);
+  bass.Q.value=1;bass.gain.value=8;
+  hp.connect(hp2);hp2.connect(bass);bass.connect(lp1);lp1.connect(lp2);lp2.connect(lp3);
+  return {first:hp,last:lp3,hps:[hp,hp2],lps:[lp1,lp2,lp3]};
+}
+
+// portão de ruído: abaixa o chiado entre as batidas
+function makeGate(sr){
+  const k=t=>1-Math.exp(-1/(sr*t)),att=k(.002),rel=k(.08),flUp=k(3),gUp=k(.003),gDn=k(.06);
   let e=0,nf=-1,g=1;
-  sp.onaudioprocess=ev=>{
-    const d=ev.inputBuffer.getChannelData(0),o=ev.outputBuffer.getChannelData(0);
+  return (d,o)=>{
     for(let i=0;i<d.length;i++){
       const x=d[i],ax=Math.abs(x);
       e+=(ax-e)*(ax>e?att:rel);
       if(nf<0)nf=e;else if(e<nf)nf+=(e-nf)*.01;else nf+=(e-nf)*flUp;
-      let tg=1;
-      if(nr>0){const th=nf*(1.4+5*nr);if(e<th)tg=Math.pow(e/th,1+5*nr)}
-      g+=(tg-g)*(tg>g?gUp:gDn);
-      const y=x*g;o[i]=y;
-      acc+=y*y;if(++cnt>=step){env.push(Math.sqrt(acc/cnt));acc=0;cnt=0}
+      let tg=1;if(nr>0){const th=nf*(1.4+5*nr);if(e<th)tg=Math.pow(e/th,1+5*nr)}
+      g+=(tg-g)*(tg>g?gUp:gDn);o[i]=x*g;
     }
+  };
+}
+
+function chain(){
+  AC();F=filters(ac);
+  gain=ac.createGain();gain.gain.value=+$('vol').value;
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-24;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.003;comp.release.value=.15;
+  sp=ac.createScriptProcessor(1024,1,1);
+  const gate=makeGate(ac.sampleRate),step=Math.round(ac.sampleRate/FS);acc=0;cnt=0;
+  sp.onaudioprocess=ev=>{
+    const o=ev.outputBuffer.getChannelData(0);gate(ev.inputBuffer.getChannelData(0),o);
+    for(let i=0;i<o.length;i++){acc+=o[i]*o[i];if(++cnt>=step){env.push(Math.sqrt(acc/cnt));acc=0;cnt=0}}
     if(env.length>WIN*FS)env.splice(0,env.length-WIN*FS);
   };
-  outG=ac.createGain();outG.gain.value=$('out').checked?1:0;
+  outG=ac.createGain();outG.gain.value=($('out').checked&&!quiet)?1:0;
   recDest=ac.createMediaStreamDestination();
-  hp.connect(hp2);hp2.connect(bass);bass.connect(lp1);lp1.connect(lp2);lp2.connect(lp3);lp3.connect(gain);gain.connect(sp);sp.connect(comp);
-  comp.connect(recDest);comp.connect(outG);outG.connect(ac.destination);
-  chain.lp3=lp3;chain.hp2=hp2;
-  return hp;
+  F.last.connect(gain);gain.connect(sp);sp.connect(comp);comp.connect(recDest);comp.connect(outG);outG.connect(ac.destination);
+  return F.first;
 }
 
 function stop(){
@@ -270,8 +288,9 @@ function stop(){
   cancelAnimationFrame(raf);clearInterval(tick);if(sp){sp.onaudioprocess=null;sp=null}
   if(src){try{src.stop&&src.stop()}catch(e){}try{src.disconnect()}catch(e){}src=null}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  inA=null;$('mtr').hidden=true;quiet=false;
   hrt.classList.remove('on');mk.style.display='none';nEl.textContent='—';
-  $('stop').disabled=true;say('Parado');
+  $('stop').disabled=true;$('r30').disabled=false;say('Parado');
 }
 
 function start(node,label){
@@ -282,62 +301,60 @@ function start(node,label){
 }
 
 const HEADSET=/bluetooth|airpods|headset|hands-?free|buds|earpods|headphone|beats/i;
-async function live(){
-  note('');stop();
+async function live(q){
+  note('');stop();quiet=!!q;
   if(!navigator.mediaDevices?.getUserMedia){note('Este navegador não deu acesso ao microfone. Use "Abrir gravação" com um áudio gravado no celular.');return}
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
   const a={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1};
   if(devId)a.deviceId={exact:devId};
   try{stream=await navigator.mediaDevices.getUserMedia({audio:a})}
   catch(e){
-    if(devId){devId='';return live()}
+    if(devId){devId='';return live(q)}
     note('O microfone foi bloqueado aqui. Libere o microfone nas permissões do navegador, ou grave um áudio com o gravador do celular e use "Abrir gravação".');return;
   }
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  quiet=!!q;
+  AC();await ac.resume();
   src=ac.createMediaStreamSource(stream);
-  start(src,'Ouvindo… encoste o microfone na barriga');
-  devices();
+  inA=ac.createAnalyser();inA.fftSize=1024;src.connect(inA);$('mtr').hidden=false;
+  start(src,q?'Gravando sem fone… deixe o celular parado na barriga':'Ouvindo… encoste o microfone na barriga');
+  await devices(q);
 }
 
-async function devices(){
+async function devices(q){
   let list=[];
   try{list=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId)}catch(e){}
   const tr=stream?.getAudioTracks()[0],cur=tr?.getSettings?.().deviceId||'',lab=tr?.label||'';
-  $('dv').textContent=lab?'Microfone em uso: '+lab:'';
+  const fone=HEADSET.test(lab);
+  $('dv').textContent=lab?'Microfone em uso: '+lab+(fone?' (é o do fone!)':''):'';
   if(list.length>1){
     $('devrow').hidden=false;
     $('dev').innerHTML=list.map((d,i)=>'<option value="'+i+'">'+esc(d.label||('Microfone '+(i+1)))+'</option>').join('');
     const k=list.findIndex(d=>d.deviceId===cur);if(k>=0)$('dev').value=k;
     $('dev').onchange=()=>{devId=list[+$('dev').value].deviceId;live()};
-    if(HEADSET.test(lab)){
+    if(fone){
       const b=list.find(d=>!HEADSET.test(d.label)&&d.deviceId!=='default'&&d.deviceId!=='communications');
-      if(b&&!devId){devId=b.deviceId;note('O celular estava ouvindo pelo microfone do fone. Troquei para: '+(b.label||'microfone do celular')+'.');live();return}
-      note('Atenção: o som está vindo do microfone do fone, não do celular. Escolha o microfone do celular na lista acima.');
+      if(b&&!devId){devId=b.deviceId;await live(q);if(stream&&!HEADSET.test(stream.getAudioTracks()[0]?.label||''))note('O celular estava ouvindo pelo microfone do fone. Troquei para o microfone do celular.');return}
     }
-  }else if(HEADSET.test(lab)){
-    note('Atenção: o som está vindo do microfone do fone, não do celular. Tire o fone Bluetooth ou use um fone sem microfone.');
   }
+  if(fone)note('O som está vindo do microfone do fone, não do celular. Desconecte o fone (no Bluetooth também) e use "Gravar 30 s sem fone".');
 }
-
-function esc(t){return String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 
 async function playBuf(b,label){
   note('');stop();
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  AC();await ac.resume();
   src=ac.createBufferSource();src.buffer=b;src.loop=true;
   start(src,label);src.start();
 }
 
 async function openFile(f){
   if(!f)return;
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-  say('Abrindo a gravação…');
-  try{const b=await ac.decodeAudioData(await f.arrayBuffer());playBuf(b,'Tocando a gravação')}
+  AC();say('Abrindo a gravação…');
+  try{const b=await ac.decodeAudioData(await f.arrayBuffer());playBuf(b,'Tocando a gravação com filtro')}
   catch(e){note('Não consegui ler esse arquivo. Tente um áudio em MP3, WAV ou M4A.');say('Toque em um botão para começar')}
 }
 
 function demo(){
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  AC();
   if(!buf){
     const sr=ac.sampleRate,len=sr*12;buf=ac.createBuffer(1,len,sr);const d=buf.getChannelData(0);
     for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.02;
@@ -352,7 +369,13 @@ function demo(){
   playBuf(buf,'Demonstração: batimento simulado');
 }
 
-function loop(){draw();raf=requestAnimationFrame(loop)}
+const tdIn=new Float32Array(1024);
+function loop(){
+  draw();
+  if(inA){inA.getFloatTimeDomainData(tdIn);let s=0;for(const v of tdIn)s+=v*v;
+    const db=20*Math.log10(Math.sqrt(s/tdIn.length)+1e-9);$('mi').style.width=Math.max(0,Math.min(100,(db+80)/70*100))+'%'}
+  raf=requestAnimationFrame(loop);
+}
 
 function detrend(){
   const n=env.length,k=FS/2,c=new Float32Array(n);
@@ -367,22 +390,20 @@ function estimate(){
   const lo=Math.floor(FS*60/200),hi=Math.ceil(FS*60/50),r=[];
   for(let L=lo-1;L<=hi+1;L++){let a=0;for(let i=0;i+L<n;i++)a+=x[i]*x[i+L];r[L]=a/r0*n/(n-L)}
   let best=lo;for(let L=lo;L<=hi;L++)if(r[L]>r[best])best=L;
-  const conf=r[best];
-  if(conf<.25){show(null);return}
+  if(r[best]<.25){show(null);return}
   const a=r[best-1],b=r[best],c=r[best+1],dd=(a-c)/(2*(a-2*b+c)||1);
-  const bpm=60*FS/(best+(isFinite(dd)?dd:0));
-  ests.push(bpm);if(ests.length>12)ests.shift();
-  const m=[...ests].sort((p,q)=>p-q)[ests.length>>1];
-  show(m);
+  ests.push(60*FS/(best+(isFinite(dd)?dd:0)));if(ests.length>12)ests.shift();
+  show([...ests].sort((p,q)=>p-q)[ests.length>>1]);
 }
 
 function show(b){
+  const fixed=/^(Demonstração|Gravando)/.test(st.textContent);
   if(!b){nEl.textContent='—';hrt.classList.remove('on');mk.style.display='none';
-    if(!$('stop').disabled)say(st.textContent.startsWith('Demonstração')?st.textContent:'Procurando um ritmo… mova o celular devagar');return}
+    if(!$('stop').disabled&&!fixed)say('Procurando um ritmo… mova o celular devagar');return}
   const v=Math.round(b);nEl.textContent=v;last=v;
   hrt.style.setProperty('--p',(60/v).toFixed(3)+'s');hrt.classList.add('on');
   mk.style.display='block';mk.style.left=Math.min(100,Math.max(0,(v-40)/160*100))+'%';
-  if(st.textContent.startsWith('Demonstração'))return;
+  if(fixed)return;
   say(v<100?'Ritmo lento: parece pulso de adulto, talvez o seu':v<=165?'Ritmo na faixa típica de um bebê':'Ritmo muito rápido: pode ser ruído ou contagem em dobro');
 }
 
@@ -401,61 +422,102 @@ function draw(){
   g.stroke();
 }
 
+// gravação: no microfone guarda o som cru e filtra na hora de ouvir ou baixar
 function toggleRec(){
   if(mr&&mr.state==='recording'){mr.stop();return}
-  if(!window.MediaRecorder||!recDest){note('Este navegador não consegue gravar. Atualize o navegador e tente de novo.');return}
+  const raw=!!stream,s=raw?stream:recDest?.stream;
+  if(!window.MediaRecorder||!s){note('Este navegador não consegue gravar. Atualize o navegador e tente de novo.');return}
   const t=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x))||'';
   chunks=[];last='—';
-  try{mr=new MediaRecorder(recDest.stream,t?{mimeType:t}:{})}catch(e){note('Não consegui começar a gravar.');return}
+  try{mr=new MediaRecorder(s,t?{mimeType:t}:{})}catch(e){note('Não consegui começar a gravar.');return}
   mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  mr.onstop=()=>{
-    clearInterval(recTimer);$('rec').textContent='Gravar';$('rec').classList.remove('live');$('rt').textContent='';
-    if(chunks.length)keep(new Blob(chunks,{type:mr.mimeType||t||'audio/webm'}),Date.now()-recT0);
+  mr.onstop=async()=>{
+    clearInterval(recTimer);clearTimeout(recAuto);$('rec').textContent='Gravar';$('rec').classList.remove('live');$('rt').textContent='';
+    if(!chunks.length)return;
+    const c=keep(new Blob(chunks,{type:mr.mimeType||t||'audio/webm'}),Date.now()-recT0,raw);
+    if(after){after=false;stop();await playClip(c);note('Pronto! Coloque o fone para ouvir a gravação filtrada. Ajuste o volume, o chiado e o filtro enquanto ela toca.')}
   };
   mr.start(1000);recT0=Date.now();
   $('rec').textContent='Parar gravação';$('rec').classList.add('live');
-  const tm=()=>{const s=Math.floor((Date.now()-recT0)/1000);$('rt').textContent='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  const tm=()=>{const s=Math.floor((Date.now()-recT0)/1000);$('rt').textContent='Gravando '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+(after?' de 0:30':'')};
   tm();recTimer=setInterval(tm,250);
 }
 
-function keep(blob,ms){
+async function rec30(){
+  $('r30').disabled=true;
+  await live(true);
+  if(!stream){$('r30').disabled=false;return}
+  after=true;toggleRec();
+  recAuto=setTimeout(()=>{if(mr&&mr.state==='recording')mr.stop()},30000);
+}
+
+function keep(blob,ms,raw){
   const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const hora=p(d.getHours())+':'+p(d.getMinutes());
-  const ext=blob.type.includes('mp4')?'m4a':'webm';
-  const name='coracao-bebe-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'h'+p(d.getMinutes())+'m'+p(d.getSeconds())+'.'+ext;
-  clips.unshift({url:URL.createObjectURL(blob),blob,name,hora,dur:Math.round(ms/1000),bpm:last});
-  renderClips();
+  const c={url:URL.createObjectURL(blob),blob,raw,hora:p(d.getHours())+':'+p(d.getMinutes()),dur:Math.round(ms/1000),bpm:last,
+    base:'coracao-bebe-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+'h'+p(d.getMinutes())+'m'+p(d.getSeconds())};
+  clips.unshift(c);renderClips();return c;
+}
+
+async function decode(c){AC();return c.buf||(c.buf=await ac.decodeAudioData(await c.blob.arrayBuffer()))}
+
+async function playClip(c){
+  try{await playBuf(await decode(c),'Tocando a gravação das '+c.hora+' com filtro')}
+  catch(e){note('Não consegui tocar essa gravação aqui.')}
+}
+
+// versão filtrada em WAV, para baixar ou compartilhar
+async function fileOf(c){
+  if(!c.raw)return new File([c.blob],c.base+(c.blob.type.includes('mp4')?'.m4a':'.webm'),{type:c.blob.type});
+  const b=await decode(c),sr=b.sampleRate,O=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const oc=new O(1,b.length,sr),s=oc.createBufferSource();s.buffer=b;
+  const f=filters(oc);s.connect(f.first);f.last.connect(oc.destination);s.start();
+  const d=(await oc.startRendering()).getChannelData(0),o=new Float32Array(d.length);makeGate(sr)(d,o);
+  let pk=1e-6;for(let i=Math.floor(sr*.3);i<o.length;i++)pk=Math.max(pk,Math.abs(o[i]));
+  const n=o.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(p,t)=>{for(let i=0;i<t.length;i++)v.setUint8(p+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,o[i]*.9/pk))*32767,true);
+  return new File([v],c.base+'-filtrado.wav',{type:'audio/wav'});
 }
 
 function renderClips(){
   const share=!!navigator.canShare;
   $('list').innerHTML=clips.map((c,i)=>`<div class="clip">
     <div class="hd"><b>Gravação das ${c.hora}</b><span>${c.dur} s${c.bpm!=='—'?' · último ritmo '+c.bpm+' bpm':''}</span></div>
-    <audio controls preload="metadata" src="${c.url}"></audio>
-    <div class="bt"><a href="${c.url}" download="${c.name}">Baixar</a>${share?`<button data-s="${i}">Compartilhar</button>`:''}<button data-x="${i}">Apagar</button></div>
+    ${c.raw?'':`<audio controls preload="metadata" src="${c.url}"></audio>`}
+    <div class="bt">${c.raw?`<button data-p="${i}">Ouvir com filtro</button>`:''}<button data-d="${i}">Baixar</button>${share?`<button data-s="${i}">Compartilhar</button>`:''}<button data-x="${i}">Apagar</button></div>
   </div>`).join('');
 }
 
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.x!=null){const c=clips.splice(+b.dataset.x,1)[0];URL.revokeObjectURL(c.url);renderClips();return}
-  const c=clips[+b.dataset.s];
-  const f=new File([c.blob],c.name,{type:c.blob.type});
+  const i=+(b.dataset.p??b.dataset.d??b.dataset.s??b.dataset.x),c=clips[i];if(!c)return;
+  if(b.dataset.x!=null){clips.splice(i,1);URL.revokeObjectURL(c.url);renderClips();return}
+  if(b.dataset.p!=null){playClip(c);return}
+  const old=b.textContent;b.textContent='Preparando…';b.disabled=true;
   try{
-    if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Coração do bebê'});
-    else note('Este celular não deixa compartilhar o arquivo direto. Use "Baixar".');
-  }catch(err){if(err.name!=='AbortError')note('Não deu para compartilhar. Use "Baixar".')}
+    const f=await fileOf(c);
+    if(b.dataset.s!=null){
+      if(navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Coração do bebê'});
+      else note('Este celular não deixa compartilhar o arquivo direto. Use "Baixar".');
+    }else{
+      const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    }
+  }catch(err){if(err.name!=='AbortError')note('Não deu para preparar o arquivo.')}
+  b.textContent=old;b.disabled=false;
 });
+
+$('r30').addEventListener('click',rec30);
 $('rec').addEventListener('click',toggleRec);
-$('mic').addEventListener('click',live);
+$('mic').addEventListener('click',()=>live(false));
 $('demo').addEventListener('click',demo);
 $('stop').addEventListener('click',stop);
 $('file').addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value=''});
 $('vol').addEventListener('input',e=>{if(gain)gain.gain.value=+e.target.value});
 $('nr').addEventListener('input',e=>{nr=+e.target.value/100});
 $('flt').addEventListener('change',e=>{const [fl,fh]=e.target.value.split(',').map(Number);
-  if(hp){const t=ac.currentTime;[hp,chain.hp2].forEach(f=>f.frequency.setValueAtTime(fl,t));[lp1,lp2,chain.lp3].forEach(f=>f.frequency.setValueAtTime(fh,t))}});
-$('out').addEventListener('change',e=>{if(outG)outG.gain.value=e.target.checked?1:0});
+  if(F.hps&&ac){const t=ac.currentTime;F.hps.forEach(f=>f.frequency.setValueAtTime(fl,t));F.lps.forEach(f=>f.frequency.setValueAtTime(fh,t))}});
+$('out').addEventListener('change',e=>{if(outG)outG.gain.value=(e.target.checked&&!quiet)?1:0});
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
 }
 </script>
